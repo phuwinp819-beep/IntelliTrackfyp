@@ -1,0 +1,17 @@
+[package]
+name = "phuwinp819-beep/intellitrackfyp"
+version = "0.1.0"
+
+[dependencies]
+"php/php" = "=8.3.4"
+
+[fs]
+"/app" = "."
+
+[[command]]
+name = "run"
+module = "php/php:php"
+runner = "wasi"
+
+[command.annotations.wasi]
+main-args = ["-t", "/app/intellitrack_supabase/public", "-S", "localhost:8080"]
