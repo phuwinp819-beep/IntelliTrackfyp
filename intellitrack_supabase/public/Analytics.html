@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntelliTrack - Analytics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="Dashboard.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation Bar -->
+        <nav class="sidebar">
+            <div class="sidebar-logo">
+                <img src="assets/logo.png" alt="IntelliTrack Logo" class="logo-img" style="width:120px; height:auto;">
+            </div>
+            <button class="hamburger" id="hamburgerBtn" aria-label="Toggle navigation" onclick="toggleNav()">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="sidebar-nav">
+            <a href="Dashboard.html" class="nav-item">
+                <span class="nav-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="Analytics.html" class="nav-item active">
+                <span class="nav-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
+                <span class="nav-text">Analytics</span>
+            </a>
+            <a href="Quiz.html" class="nav-item">
+                <span class="nav-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+                <span class="nav-text">Quiz</span>
+            </a>
+            <a href="Ai.html" class="nav-item">
+                <span class="nav-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M12 11V7"/><circle cx="12" cy="5" r="2"/><line x1="8" y1="15" x2="8" y2="17"/><line x1="12" y1="15" x2="12" y2="17"/><line x1="16" y1="15" x2="16" y2="17"/></svg></span>
+                <span class="nav-text">AI</span>
+            </a>
+            <a href="Settings.html" class="nav-item">
+                <span class="nav-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></span>
+                <span class="nav-text">Settings</span>
+            </a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <h2 class="page-title">Analytics</h2>
+                <div class="user-info">
+                    <span id="userName">Loading...</span>
+                    <div class="user-avatar">U</div>
+                </div>
+            </header>
+
+            <div class="dashboard-grid">
+                <!-- Charts Row -->
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3 class="section-title">NFC TAGGED ITEM FREQUENCY</h3>
+                        <canvas id="nfcFrequencyChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <h3 class="section-title">STUDY EFFICIENCY OVER TIME</h3>
+                        <canvas id="efficiencyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Detailed Session Logs Table -->
+                <div class="table-section">
+                    <h3 class="section-title">DETAILED SESSION LOGS</h3>
+                    <div class="table-responsive">
+                        <table class="session-table">
+                            <thead>
+                                <tr>
+                                    <th>DATE</th>
+                                    <th>SUBJECT</th>
+                                    <th>DURATION</th>
+                                    <th>STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sessionTableBody">
+                                <tr>
+                                    <td colspan="4" class="loading-state">Loading sessions...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="Analytics.js"></script>
+</body>
+</html>

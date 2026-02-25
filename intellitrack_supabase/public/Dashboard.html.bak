@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntelliTrack - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="Dashboard.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <h1>IntelliTrack</h1>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="Dashboard.html" class="nav-item active">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="Analytics.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">Analytics</span>
+                </a>
+                <a href="Quiz.html" class="nav-item">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">Quiz</span>
+                </a>
+                <a href="Ai.html" class="nav-item">
+                    <span class="nav-icon">🤖</span>
+                    <span class="nav-text">AI</span>
+                </a>
+                <a href="Settings.html" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">Setting</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <h2 class="page-title">Dashboard</h2>
+                <div class="user-info">
+                    <span id="userName">Loading...</span>
+                    <div class="user-avatar">U</div>
+                </div>
+            </header>
+
+            <div class="dashboard-grid">
+                <!-- Stats Cards Row -->
+                <div class="stats-row">
+                    <div class="stat-card blue">
+                        <div class="stat-label">MOST STUDIED</div>
+                        <div class="stat-title">SUBJECT</div>
+                        <div id="mostStudied" class="stat-value">LOADING</div>
+                    </div>
+
+                    <div class="stat-card green">
+                        <div class="stat-label">TOTAL STUDY</div>
+                        <div class="stat-title">TIME (TODAY)</div>
+                        <div id="totalStudyTime" class="stat-value">0.0 hours</div>
+                    </div>
+
+                    <div class="stat-card purple">
+                        <div class="stat-label">LEAST STUDIED</div>
+                        <div class="stat-title">SUBJECT</div>
+                        <div id="leastStudied" class="stat-value">LOADING</div>
+                    </div>
+                </div>
+
+                <!-- Latest Quiz Section -->
+                <div class="quiz-section">
+                    <h3>LATEST QUIZ</h3>
+                    <div id="quizList" class="quiz-list">
+                        <div class="loading-state">Loading quizzes...</div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="chart-section">
+                    <div class="chart-card">
+                        <h3>STUDY SESSION TREND</h3>
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <h3>SUBJECT DISTRIBUTION</h3>
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Session Logs Table -->
+                <div class="table-section">
+                    <h3>DETAILED SESSION LOGS</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>DATE</th>
+                                    <th>SUBJECT</th>
+                                    <th>DURATION</th>
+                                    <th>STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sessionTableBody">
+                                <tr>
+                                    <td colspan="4" class="loading-state">Loading sessions...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="Dashboard.js"></script>
+</body>
+</html>

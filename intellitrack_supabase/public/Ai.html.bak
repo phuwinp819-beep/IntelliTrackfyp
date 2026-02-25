@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntelliTrack - AI Insights</title>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="Dashboard.css">
+    <style>
+        .accuracy-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 0% var(--accuracy), var(--bg-main) var(--accuracy) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 32px;
+            position: relative;
+        }
+        .accuracy-circle::before {
+            content: '';
+            width: 160px;
+            height: 160px;
+            background: var(--bg-card);
+            border-radius: 50%;
+            position: absolute;
+        }
+        .accuracy-value {
+            font-size: 48px;
+            font-weight: 900;
+            z-index: 1;
+        }
+        .accuracy-section {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 32px;
+            text-align: center;
+            border: 1px solid var(--border);
+            margin-bottom: 32px;
+        }
+        .weight-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .weight-item:last-child {
+            border-bottom: none;
+        }
+        .insights-grid {
+            display: grid;
+            gap: 20px;
+        }
+        .insight-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            border-left: 4px solid;
+        }
+        .insight-card.urgent {
+            border-left-color: var(--danger);
+            background: rgba(239, 68, 68, 0.05);
+        }
+        .insight-card.improvement {
+            border-left-color: var(--accent);
+            background: rgba(245, 158, 11, 0.05);
+        }
+        .insight-card.positive {
+            border-left-color: var(--success);
+            background: rgba(16, 185, 129, 0.05);
+        }
+        .insight-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+        .badge-urgent {
+            background: var(--danger);
+            color: white;
+        }
+        .badge-improvement {
+            background: var(--accent);
+            color: white;
+        }
+        .badge-positive {
+            background: var(--success);
+            color: white;
+        }
+        .insight-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .insight-description {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <h1>IntelliTrack</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="Dashboard.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="Analytics.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">Analytics</span>
+                </a>
+                <a href="Quiz.html" class="nav-item">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">Quiz</span>
+                </a>
+                <a href="Ai.html" class="nav-item active">
+                    <span class="nav-icon">🤖</span>
+                    <span class="nav-text">AI</span>
+                </a>
+                <a href="Settings.html" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">Setting</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <h2 class="page-title">AI Suggestions</h2>
+                <div class="user-info">
+                    <span id="userName">Loading...</span>
+                    <div class="user-avatar">U</div>
+                </div>
+            </header>
+
+            <div class="accuracy-section">
+                <div class="accuracy-circle" id="accuracyCircle">
+                    <div class="accuracy-value" id="accuracyValue">0%</div>
+                </div>
+                <h3 style="font-size: 20px; margin-bottom: 8px;">Accuracy</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 24px;">Based on your study patterns and performance</p>
+                
+                <div style="max-width: 400px; margin: 0 auto;">
+                    <div class="weight-item">
+                        <span>Logic based on your latest quiz scores</span>
+                        <span style="font-weight: 700;">Weighted: 40%</span>
+                    </div>
+                    <div class="weight-item">
+                        <span>Logic based on study duration consistency</span>
+                        <span style="font-weight: 700;">Weighted: 30%</span>
+                    </div>
+                    <div class="weight-item">
+                        <span>Logic based on subject diversity</span>
+                        <span style="font-weight: 700;">Weighted: 30%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3 style="margin-bottom: 20px; font-size: 14px; letter-spacing: 1.5px; color: var(--text-secondary);">DATA-DRIVEN INSIGHTS</h3>
+                <div class="insights-grid" id="insightsContainer">
+                    <div class="loading-state">Loading AI insights...</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        async function checkAuth() {
+            try {
+                const response = await fetch('../api/Auth.php');
+                const data = await response.json();
+                if (!data.success) {
+                    window.location.href = 'Index.html';
+                    return null;
+                }
+                document.getElementById('userName').textContent = data.user.User_name;
+                return data.user;
+            } catch (error) {
+                window.location.href = 'Index.html';
+                return null;
+            }
+        }
+
+        async function loadInsights() {
+            try {
+                const response = await fetch('../api/Insights.php');
+                const result = await response.json();
+                if (!result.success) return;
+                
+                // Update accuracy
+                const accuracy = result.accuracy;
+                document.getElementById('accuracyValue').textContent = accuracy + '%';
+                document.getElementById('accuracyCircle').style.setProperty('--accuracy', accuracy + '%');
+                
+                // Load insights
+                const container = document.getElementById('insightsContainer');
+                if (result.insights.length === 0) {
+                    container.innerHTML = '<div class="loading-state">No insights available yet. Complete some quizzes and study sessions!</div>';
+                    return;
+                }
+                
+                container.innerHTML = result.insights.map(insight => `
+                    <div class="insight-card ${insight.type.toLowerCase()}">
+                        <span class="insight-badge badge-${insight.type.toLowerCase()}">${insight.type}</span>
+                        <div class="insight-title">${insight.title}</div>
+                        <div class="insight-description">${insight.description}</div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading insights:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = await checkAuth();
+            if (user) await loadInsights();
+        });
+    </script>
+</body>
+</html>

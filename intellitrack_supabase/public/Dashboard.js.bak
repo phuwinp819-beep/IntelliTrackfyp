@@ -1,0 +1,235 @@
+// Check authentication
+async function checkAuth() {
+    try {
+        const response = await fetch('../api/Auth.php');
+        const data = await response.json();
+        
+        if (!data.success) {
+            window.location.href = 'Index.html';
+            return null;
+        }
+        
+        document.getElementById('userName').textContent = data.user.User_name;
+        return data.user;
+    } catch (error) {
+        console.error('Auth check failed:', error);
+        window.location.href = 'Index.html';
+        return null;
+    }
+}
+
+// Load dashboard data
+async function loadDashboard() {
+    try {
+        const response = await fetch('../api/Dashboard.php');
+        const result = await response.json();
+        
+        if (!result.success) {
+            console.error('Failed to load dashboard data');
+            return;
+        }
+        
+        const data = result.data;
+        
+        // Update stats cards
+        document.getElementById('totalStudyTime').textContent = `${data.total_study_hours} hours`;
+        document.getElementById('mostStudied').textContent = data.most_studied?.Subject || 'N/A';
+        document.getElementById('leastStudied').textContent = data.least_studied?.Subject || 'N/A';
+        
+        // Load quiz list
+        loadQuizList(data.latest_quizzes);
+        
+        // Load charts
+        loadTrendChart(data.study_trend);
+        loadDistributionChart(data.subject_distribution);
+        
+        // Load session logs
+        loadSessionLogs(data.session_logs);
+        
+    } catch (error) {
+        console.error('Error loading dashboard:', error);
+    }
+}
+
+// Load quiz list
+function loadQuizList(quizzes) {
+    const quizList = document.getElementById('quizList');
+    
+    if (!quizzes || quizzes.length === 0) {
+        quizList.innerHTML = '<div class="loading-state">No quiz results yet</div>';
+        return;
+    }
+    
+    quizList.innerHTML = quizzes.map(quiz => {
+        const date = new Date(quiz.Attempt_date);
+        const timeAgo = getTimeAgo(date);
+        
+        return `
+            <div class="quiz-item">
+                <div class="quiz-info">
+                    <div class="quiz-time">${timeAgo}</div>
+                    <div class="quiz-subject">${quiz.Subject}</div>
+                </div>
+                <div class="quiz-score">${quiz.Score}%</div>
+            </div>
+        `;
+    }).join('');
+}
+
+// Get time ago text
+function getTimeAgo(date) {
+    const now = new Date();
+    const diffMs = now - date;
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffMins = Math.floor(diffMs / (1000 * 60));
+    
+    if (diffHours < 1) {
+        return `${diffMins}m`;
+    } else if (diffHours < 24) {
+        return `${diffHours}h ${diffMins % 60}m`;
+    } else {
+        const diffDays = Math.floor(diffHours / 24);
+        return `${diffDays}d ${diffHours % 24}h`;
+    }
+}
+
+// Load trend chart
+let trendChart = null;
+function loadTrendChart(trendData) {
+    const ctx = document.getElementById('trendChart');
+    
+    if (trendChart) {
+        trendChart.destroy();
+    }
+    
+    const labels = trendData.map(d => {
+        const date = new Date(d.date);
+        return `${date.getMonth() + 1}/${date.getDate()}`;
+    });
+    
+    const data = trendData.map(d => Math.round(d.total_minutes));
+    
+    trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Study Minutes',
+                data: data,
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 5,
+                pointHoverRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: '#334155'
+                    },
+                    ticks: {
+                        color: '#94a3b8'
+                    }
+                },
+                x: {
+                    grid: {
+                        color: '#334155'
+                    },
+                    ticks: {
+                        color: '#94a3b8'
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Load distribution chart
+let distributionChart = null;
+function loadDistributionChart(distributionData) {
+    const ctx = document.getElementById('distributionChart');
+    
+    if (distributionChart) {
+        distributionChart.destroy();
+    }
+    
+    const labels = distributionData.map(d => d.Subject);
+    const data = distributionData.map(d => d.percentage);
+    
+    const colors = [
+        '#2563eb',
+        '#10b981',
+        '#f59e0b',
+        '#ef4444',
+        '#8b5cf6'
+    ];
+    
+    distributionChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: data,
+                backgroundColor: colors,
+                borderWidth: 2,
+                borderColor: '#1e293b'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#94a3b8',
+                        padding: 15,
+                        font: {
+                            size: 12,
+                            weight: 600
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Load session logs
+function loadSessionLogs(sessions) {
+    const tbody = document.getElementById('sessionTableBody');
+    
+    if (!sessions || sessions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="loading-state">No sessions recorded yet</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = sessions.map(session => `
+        <tr>
+            <td>${session.date}</td>
+            <td>${session.Subject}</td>
+            <td>${session.Duration_minutes} Mins</td>
+            <td><span class="status-badge status-completed">${session.status}</span></td>
+        </tr>
+    `).join('');
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', async () => {
+    const user = await checkAuth();
+    if (user) {
+        await loadDashboard();
+    }
+});
